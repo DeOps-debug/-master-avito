@@ -1,0 +1,31 @@
+name: Сборка комплекта Мастер Авито
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить исходники
+        uses: actions/checkout@v4
+      - name: Установить Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Установить зависимости
+        run: pip install -r requirements.txt
+      - name: Собрать PDF, Excel и ZIP
+        run: python scripts/build.py
+      - name: Загрузить готовый комплект
+        uses: actions/upload-artifact@v4
+        with:
+          name: master-avito-kit
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
