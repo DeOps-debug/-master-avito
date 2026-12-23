@@ -177,6 +177,34 @@ def make_workbook(path,pro=True):
     for ws in wb.worksheets:
         style_sheet(ws)
         finish(ws)
+        if ws.title in ("Инструкция", "Информация"):
+            # Mobile-first reading layout: one visible text column, no merged text blocks.
+            for merged in list(ws.merged_cells.ranges):
+                ws.unmerge_cells(str(merged))
+            ws.sheet_view.showGridLines = False
+            ws.sheet_view.zoomScale = 85
+            ws.freeze_panes = "A3"
+            ws.column_dimensions["A"].width = 49
+            for col in range(2, max(ws.max_column, 6) + 1):
+                ws.column_dimensions[get_column_letter(col)].hidden = True
+            ws["A1"].fill = PatternFill("solid", fgColor=NAVY)
+            ws["A1"].font = Font(name="Arial", size=15, bold=True, color=WHITE)
+            ws["A1"].alignment = Alignment(horizontal="left", vertical="center", wrap_text=True, indent=1)
+            ws.row_dimensions[1].height = 42
+            ws["A2"].font = Font(name="Arial", size=9, italic=True, color="536579")
+            ws["A2"].fill = PatternFill("solid", fgColor="EAF0F6")
+            ws["A2"].alignment = Alignment(vertical="center", wrap_text=True, indent=1)
+            ws.row_dimensions[2].height = 25
+            for rr in range(3, ws.max_row + 1):
+                cell = ws.cell(rr, 1)
+                if cell.value is not None:
+                    text = str(cell.value)
+                    cell.font = Font(name="Arial", size=11, color="17212B")
+                    cell.fill = PatternFill("solid", fgColor=("F4F8FC" if rr % 2 else "DCEAF7"))
+                    cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True, indent=1)
+                    cell.border = Border(bottom=Side(style="thin", color="D5E0EA"))
+                    lines = max(2, (len(text) + 46) // 47)
+                    ws.row_dimensions[rr].height = min(180, max(54, lines * 19 + 18))
         if ws.max_column>1: ws.auto_filter.ref=ws.auto_filter.ref or f"A2:{get_column_letter(ws.max_column)}{max(2,ws.max_row)}"
         for row in ws.iter_rows():
             for c in row:
