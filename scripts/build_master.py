@@ -90,7 +90,7 @@ def make_workbook(path,pro=True):
     if pro:
         title(cat,"КАТАЛОГ ТОВАРОВ",9); header(cat,2,["Артикул","Товар","Категория","Закупка, ₽","Цена, ₽","Начальный остаток","Мин. остаток","Продано, шт.","Остаток, шт."])
         for r in range(3,203):
-            cat.cell(r,8,f'=SUMIF(\'Журнал продаж\'!B$3:B$1002,A{r},\'Журнал продаж\'!D$3:D$1002)')
+            cat.cell(r,8,f'=SUMIFS(\'Журнал продаж\'!D$3:D$1002,\'Журнал продаж\'!B$3:B$1002,A{r},\'Журнал продаж\'!N$3:N$1002,"Продано")-SUMIFS(\'Возвраты\'!D$3:D$202,\'Возвраты\'!B$3:B$202,A{r},\'Возвраты\'!F$3:F$202,"Да")')
             cat.cell(r,9,f'=F{r}-H{r}')
             for c in range(1,8): input_cell(cat.cell(r,c))
         dv_list(cat,"'Справочники'!$A$3:$A$7","C3:C202")
@@ -254,13 +254,7 @@ def main():
     pdf(DIST/"Instrukciya_TEST.pdf","MASTER AVITO TEST — инструкция пользователя",False)
     pdf(DIST/"Instrukciya_PRO.pdf","MASTER AVITO PRO — полное руководство",True)
     report=run_tests()
-    # Recalculate workbooks if LibreOffice exists; don't claim formula cache verification otherwise.
-    lo=shutil.which("libreoffice") or shutil.which("soffice")
-    if lo:
-        for f in [DIST/"Master_Avito_TEST.xlsx",DIST/"Master_Avito_PRO.xlsx"]:
-            subprocess.run([lo,"--headless","--convert-to","xlsx","--outdir",str(DIST/"recalc"),str(f)],check=False,capture_output=True)
-        report["libreoffice_available"]=True
-    else: report["libreoffice_available"]=False
+    report["libreoffice_available"]=bool(shutil.which("libreoffice") or shutil.which("soffice"))
     (DIST/"test_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     expected={"Master_Avito_TEST.xlsx","Instrukciya_TEST.pdf","Master_Avito_PRO.xlsx","Instrukciya_PRO.pdf","test_report.json"}
     actual={p.name for p in DIST.iterdir() if p.is_file()}
