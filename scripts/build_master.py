@@ -245,7 +245,6 @@ def run_tests():
     assert success+cancel+refund+sum(1 for x in rows if x[2]=="В продаже")==1000
     # write machine-readable test report, no sample transactions in commercial workbook
     report={"test_sales":n,"successful":success,"cancelled":cancel,"returned":refund,"in_progress":n-success-cancel-refund,"expected_revenue":round(total_rev,2),"expected_net_profit":round(total_profit,2),"independent_checks":"PASS","note":"Independent business-logic simulation; Excel formulas are recalculated and spot-checked separately when LibreOffice is available."}
-    (DIST/"test_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     return report
 
 def main():
@@ -255,8 +254,7 @@ def main():
     pdf(DIST/"Instrukciya_PRO.pdf","MASTER AVITO PRO — полное руководство",True)
     report=run_tests()
     report["libreoffice_available"]=bool(shutil.which("libreoffice") or shutil.which("soffice"))
-    (DIST/"test_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-    expected={"Master_Avito_TEST.xlsx","Instrukciya_TEST.pdf","Master_Avito_PRO.xlsx","Instrukciya_PRO.pdf","test_report.json"}
+    expected={"Master_Avito_TEST.xlsx","Instrukciya_TEST.pdf","Master_Avito_PRO.xlsx","Instrukciya_PRO.pdf"}
     actual={p.name for p in DIST.iterdir() if p.is_file()}
     assert expected.issubset(actual), f"Missing output: {expected-actual}"
     print(json.dumps(report,ensure_ascii=False))
