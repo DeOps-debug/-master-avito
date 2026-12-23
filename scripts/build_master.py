@@ -46,6 +46,56 @@ def finish(ws):
                 c.font= c.font.copy(name="Arial")
                 c.border=Border(bottom=thin)
                 if c.row>1: c.alignment=Alignment(vertical="center",wrap_text=c.alignment.wrap_text)
+
+def mobile_layout(ws):
+    # Apply compact, readable formatting to EVERY worksheet, not only instructions.
+    widths = {
+        "Главная панель":[24,16,14,14,14,14],
+        "Главная":[24,18,14,14],
+        "Калькулятор прибыли":[25,14,28,12],
+        "Управление ценами":[27,15,24,10,10,10],
+        "Каталог товаров":[13,20,15,12,12,12,12,12,12],
+        "Склад":[13,20,12,12,17,15],
+        "Журнал продаж":[12,13,18,9,12,13,13,12,12,12,12,13,13,12,12],
+        "Возвраты":[12,13,12,10,14,13,24],
+        "Финансы":[25,16,25,10],
+        "Аналитика":[13,14,15,17,14,12,12,12],
+        "План продаж":[13,15,14,13,15],
+        "Справочники":[18,18,18,18],
+        "Инструкция":[49],
+        "Информация":[49],
+    }
+    ws.sheet_view.showGridLines = False
+    ws.sheet_view.zoomScale = 70
+    ws.sheet_view.zoomScaleNormal = 70
+    ws.freeze_panes = "A3"
+    ws.sheet_format.defaultRowHeight = 24
+    for i,w in enumerate(widths.get(ws.title,[]),1):
+        ws.column_dimensions[get_column_letter(i)].width=w
+    # Compact headings and rows; long text wraps instead of being clipped.
+    for row in ws.iter_rows():
+        for c in row:
+            if c.value is None: continue
+            if c.row == 1:
+                c.font = Font(name="Arial", size=13, bold=True, color=WHITE)
+                c.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True, indent=1)
+            elif c.row == 2:
+                c.font = Font(name="Arial", size=9, bold=True, color=WHITE)
+                c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+            else:
+                c.font = Font(name="Arial", size=9, color=(c.font.color.rgb[-6:] if c.font.color and c.font.color.type=="rgb" and isinstance(c.font.color.rgb,str) else "17212B"), bold=c.font.bold)
+                c.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+    if ws.max_row >= 2:
+        ws.row_dimensions[1].height = 34
+        ws.row_dimensions[2].height = 42
+    for r in range(3,ws.max_row+1):
+        vals=[str(ws.cell(r,c).value) for c in range(1,ws.max_column+1) if ws.cell(r,c).value is not None]
+        longest=max((len(v) for v in vals),default=0)
+        ws.row_dimensions[r].height = min(60,max(24, 20*((longest+34)//35)))
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.page_setup.orientation = "landscape"
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
 def input_cell(c): c.fill=PatternFill("solid",fgColor=YELLOW)
 def formula_cell(c): c.fill=PatternFill("solid",fgColor=BLUE)
 def dv_list(ws,formula,rng):
@@ -177,6 +227,7 @@ def make_workbook(path,pro=True):
     for ws in wb.worksheets:
         style_sheet(ws)
         finish(ws)
+        mobile_layout(ws)
         if ws.title in ("Инструкция", "Информация"):
             # Mobile-first reading layout: one visible text column, no merged text blocks.
             for merged in list(ws.merged_cells.ranges):
