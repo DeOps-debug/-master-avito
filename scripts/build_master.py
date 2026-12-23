@@ -112,7 +112,7 @@ def make_workbook(path,pro=True):
             sales.cell(r,3,f'=IFERROR(VLOOKUP(B{r},\'Каталог товаров\'!$A$3:$I$202,2,FALSE),"")')
             sales.cell(r,7,f'=IFERROR(VLOOKUP(B{r},\'Каталог товаров\'!$A$3:$I$202,4,FALSE),0)')
             sales.cell(r,12,f'=IF(OR(N{r}="Отменено",N{r}="В продаже",N{r}="Возврат",N{r}=""),0,F{r}*D{r})')
-            sales.cell(r,13,f'=IF(OR(N{r}="Отменено",N{r}="В продаже",N{r}=""),0,(F{r}-G{r})*D{r}-H{r}-I{r}-J{r}-K{r})')
+            sales.cell(r,13,f'=IF(OR(N{r}="Отменено",N{r}="В продаже",N{r}="Возврат",N{r}=""),0,(F{r}-G{r})*D{r}-H{r}-I{r}-J{r}-K{r})')
             for c in range(1,3): input_cell(sales.cell(r,c))
             for c in [4,5,6,8,9,10,11,14,15]: input_cell(sales.cell(r,c))
             sales.cell(r,5).number_format="dd.mm.yyyy"
