@@ -1,4 +1,4 @@
-name: Сборка комплекта Мастер Авито
+name: MASTER AVITO — build and 1000-sale QA
 
 on:
   push:
@@ -9,23 +9,39 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - name: Получить исходники
+      - name: Checkout
         uses: actions/checkout@v4
-      - name: Установить Python
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreoffice-calc fonts-dejavu-core
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Установить зависимости
+      - name: Install Python dependencies
         run: pip install -r requirements.txt
-      - name: Собрать PDF, Excel и ZIP
-        run: python scripts/build.py
-      - name: Загрузить готовый комплект
+      - name: Build exactly four product files
+        run: python scripts/build_master.py
+      - name: Run 1000-sale Excel formula integration tests
+        run: python scripts/test_master.py
+      - name: Show QA report
+        if: always()
+        run: |
+          if [ -f test_report.json ]; then cat test_report.json; else echo "QA report was not created"; fi
+      - name: Upload the four deliverables
+        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: master-avito-kit
-          path: dist/*
+          name: MASTER-AVITO-4-FILES
+          path: |
+            dist/Master_Avito_TEST.xlsx
+            dist/Instrukciya_TEST.pdf
+            dist/Master_Avito_PRO.xlsx
+            dist/Instrukciya_PRO.pdf
           if-no-files-found: error
           retention-days: 30
