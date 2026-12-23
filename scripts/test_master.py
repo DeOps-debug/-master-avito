@@ -67,6 +67,6 @@ report={"test_sales":1000,"successful":success,"cancelled":cancel,"returned":ret
         "expected_net_profit":round(expected_profit,2),"excel_net_profit":round(actual_profit,2),
         "formula_rows_checked":1000,"stock_items_checked":30,"errors":len(errors),"status":"PASS" if not errors else "FAIL",
         "details":errors[:30],"recalculation":"LibreOffice"}
-(DIST/"test_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+(ROOT/"test_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=False))
 if errors: sys.exit(1)
